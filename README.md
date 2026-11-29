@@ -17,7 +17,7 @@ A **GitHub-ready collection of scripts and technical notes** for the Dell PowerE
 | Flash-Next Q8_0 measured 12.450 gen t/s median on Nov 24 | Historical reported benchmark; not re-run here |
 | Flash-Next Q8_0 measured 9.21 gen t/s on Nov 28 | Observed on a different request workload; **not comparable** |
 | 14–14.5 gen t/s later discussion | **Not independently recovered** |
-| Qwen3-Coder-30B-A3B-Instruct Q8_0 | 30.25 GiB GGUF downloaded; **no validated inference benchmark** |
+| Qwen3-Coder-30B-A3B-Instruct Q8_0 | **31.765 generation t/s** and **80.894 prompt t/s** median on Nov 28. Five measured runs followed one warm-up. |
 
 ## Requirements
 
@@ -46,13 +46,26 @@ python3 bench/run.py --model flash --runs 3 --warmups 1 --predict 256
 
 ## Running the smaller Coder model
 
+The November 28 retest used the patched `build-cpu` server with 32 generation threads, 32 batch threads, a 32,768-token context, and zero GPU layers. The server used `--numa distribute --no-mmap` with `GGML_NUMA_PLACE=1 GGML_NUMA_BLOCKED=1`. Linux automatic NUMA balancing was off (`kernel.numa_balancing=0`).
+
+| Qwen3-Coder-30B result | Prompt t/s median | Generation t/s median | Generation t/s range |
+|---|---:|---:|---:|
+| November 28 retest | **80.894** | **31.765** | 31.016–31.794 |
+| Earlier November 28 run | 78.452 | 28.904 | — |
+
+The retest used one warm-up and five measured requests to `/completion`, each generating 128 tokens. It used the prompt “Explain the design of a high performance distributed database in detail.”, temperature 0, seed 42, prompt caching disabled, and EOS ignored. Median generation throughput was about 9.9% higher than the earlier run.
+
+To run a fresh Coder benchmark with this repository's runner:
+
 ```bash
-# A downloaded model is not yet a benchmark. Start it deliberately with no other llama-server.
+# Terminal A. Start the server with no other inference workload active.
 STOP_EXISTING=1 bash scripts/launch.sh coder
-python3 bench/run.py --model coder --runs 3 --warmups 1
+
+# Terminal B. Run after /health reports OK.
+python3 bench/run.py --model coder --runs 5 --warmups 1 --predict 128
 ```
 
-The launcher's default 32/32 threads and NUMA settings reflect the Flash configuration only. For Coder, benchmark thread counts and placement separately; do not assume the Flash optimum transfers to the smaller model.
+The repository runner uses its own default prompt and can stop at EOS. Record the workload and generated token count before comparing it to the retest. The measured 32/32 profile is a Coder baseline. A separate thread and placement sweep would be needed to establish Coder's best settings.
 
 ## Example one-variable experiments
 
