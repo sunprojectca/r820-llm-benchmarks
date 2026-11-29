@@ -1,4 +1,4 @@
-# R820 CPU inference reproducibility kit
+# DDR3 512GB 4xXEONV2 CPU inference reproducibility kit on Dell R820 Poweredge
 
 A **GitHub-ready collection of scripts and technical notes** for the Dell PowerEdge R820's locally customized `ik_llama.cpp` checkout. Documents AVX1/F16C compatibility, IQK kernels, graph-allocation-plan reuse, four-node NUMA placement, safe server startup, and reproducible throughput measurements.
 
