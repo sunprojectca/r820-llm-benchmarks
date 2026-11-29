@@ -1,0 +1,4 @@
+variant,model,binary,numa_mode,GGML_NUMA_PLACE,GGML_NUMA_BLOCKED,threads,batch_threads,context,run_dir,gen_tps_median,prompt_tps_median,status
+flash-golden,Flash-Next-Q8_0,build-cpu,distribute,1,1,32,32,32768,,,,pending re-run
+flash-candidate,Flash-Next-Q8_0,build-cpu-candidate,distribute,1,1,32,32,32768,,,,pending
+coder-golden,Qwen3-Coder-30B-A3B-Q8_0,build-cpu,distribute,1,1,32,32,32768,,,,untested
